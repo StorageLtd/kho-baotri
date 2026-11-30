@@ -1,5 +1,6 @@
 import { defaultInventoryPeriod, inventoryBalances } from "./inventory-period.js?v=2";
 import { initTurningPreview } from "./fanuc-turning.js?v=11";
+import { initMitsuLaser } from "./mitsu-laser.js?v=20261130-m700";
 import {openCncTransfer,clearCncTransferSessions} from "./cnc-transfer-ui.js?v=20261111-viewer-controls";
 import {buildCncReport,vnDate} from "./cnc-reports.js?v=20261111-viewer-controls";
 ﻿import { downloadInventoryWorkbook } from "./inventory-xlsx.js?v=20261123-stock-month";
@@ -541,9 +542,11 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
     }
 
     initTurningPreview();
+    initMitsuLaser();
 
     function switchPage(pageId) {
       document.querySelector("#fanucTurningPage").hidden = pageId !== "fanucTurningPage";
+      document.querySelector("#mitsuLaserPage").hidden = pageId !== "mitsuLaserPage";
       document.body.dataset.page = pageId;
       if(pageId!=="cncMonitoringPage"&&cncDetailsDialog?.open)cncDetailsDialog.close();
       els.overviewPage.hidden = (pageId !== "overviewPage");
@@ -577,6 +580,9 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       } else if(pageId === "fanucTurningPage") {
         els.pageHeading.textContent = "LẬP TRÌNH TIỆN FANUC";
         els.pageSubtitle.textContent = "Xem thử mã NC và mô phỏng đường chạy dao.";
+      } else if(pageId === "mitsuLaserPage") {
+        els.pageHeading.textContent = "LẬP TRÌNH LASER MITSUBISHI";
+        els.pageSubtitle.textContent = "Bản vẽ 2D, cắt tấm và mô phỏng mã NC cho bộ điều khiển M700.";
       } else if(pageId === "machinesPage") {
         els.pageHeading.textContent = "HỒ SƠ MÁY XƯỞNG";
         els.pageSubtitle.textContent = "Hệ thống lưu giữ thông tin hồ sơ thiết bị, thời hạn bảo hành của toàn xưởng.";

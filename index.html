@@ -8,6 +8,7 @@
   <title>LTD VIET NAM - Cloud Maintenance System</title>
   <link rel="stylesheet" href="assets/css/app.css?v=20261123-journal-filters">
   <link rel="stylesheet" href="assets/css/fanuc-turning.css?v=10">
+  <link rel="stylesheet" href="assets/css/mitsu-laser.css?v=20261130-m700">
   <link rel="stylesheet" href="assets/css/cnc-report.css?v=20261107-tool-context">
   <link rel="stylesheet" href="assets/css/cnc-transfer.css?v=20261111-viewer-controls">
   <link rel="stylesheet" href="assets/css/cnc-dashboard.css?v=20261109-productivity">
@@ -84,6 +85,10 @@
         <button type="button" data-page="fanucTurningPage">
           <span class="turning-nav-icon" aria-hidden="true">⌖</span>
           Lập trình tiện FANUC
+        </button>
+        <button type="button" data-page="mitsuLaserPage">
+          <span class="turning-nav-icon" aria-hidden="true">⌁</span>
+          Lập trình laser MITSU
         </button>
         <button type="button" data-page="machinesPage">
           <svg viewBox="0 0 24 24"><path d="M22 9V7h-2V5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2v-2h-2V9h2zm-4 10H4V5h14v14zM6 13h5v4H6zm6-6h4v3h-4z"/></svg>
@@ -511,6 +516,56 @@
 
               </aside>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content" id="mitsuLaserPage" hidden>
+        <div class="laser-app">
+          <div class="laser-alert"><strong>NC Preview · Mitsubishi M700</strong><span>Chương trình được tạo theo ISO G-code cơ bản và postprocessor do người dùng cấu hình. Hãy đối chiếu mã M, quy ước tọa độ, thông số công nghệ và chạy dry-run trên đúng máy trước khi cắt.</span></div>
+          <div class="laser-toolbar" role="toolbar" aria-label="CAD drawing tools">
+            <div class="laser-tool-group">
+              <button type="button" class="laser-tool active" data-laser-tool="select">↖<small>Select</small></button>
+              <button type="button" class="laser-tool" data-laser-tool="line">╱<small>Line</small></button>
+              <button type="button" class="laser-tool" data-laser-tool="rect">□<small>Rectangle</small></button>
+              <button type="button" class="laser-tool" data-laser-tool="circle">○<small>Circle</small></button>
+              <button type="button" class="laser-tool" data-laser-tool="dimension">↔<small>Dimension</small></button>
+              <button type="button" class="laser-tool" data-laser-tool="erase">⌫<small>Erase</small></button>
+              <button type="button" class="laser-tool" data-laser-tool="pan">✥<small>Pan</small></button>
+            </div>
+            <div class="laser-tool-group">
+              <button type="button" class="laser-action" id="laserUndo">Undo</button><button type="button" class="laser-action" id="laserRedo">Redo</button>
+              <button type="button" class="laser-action" id="laserFit">Fit</button><button type="button" class="laser-action" id="laserZoomIn">＋</button><button type="button" class="laser-action" id="laserZoomOut">−</button>
+            </div>
+            <div class="laser-tool-group"><button type="button" class="laser-action" id="laserSaveProject">Save project</button><label class="laser-import">Open project<input type="file" id="laserProjectImport" accept=".json,application/json"></label></div>
+            <div class="laser-tool-group"><label class="laser-import">Import 2D file<input type="file" id="laserImport" accept=".dxf,.svg,image/svg+xml,application/dxf"></label><button type="button" class="laser-action" id="laserNew">New drawing</button></div>
+            <div class="laser-tool-group laser-line-precision"><label>Line length · mm <input id="laserLineLength" type="number" min="0.001" step="any" placeholder="Free draw"></label></div>
+            <div class="laser-tool-group laser-snap-group"><label><input id="laserSnap" type="checkbox" checked> Endpoint snap</label><label>Grid <select id="laserGrid"><option value="0.5">0.5 mm</option><option value="1" selected>1 mm</option><option value="5">5 mm</option><option value="10">10 mm</option><option value="0">Off</option></select></label><label>Stroke <input type="color" id="laserColor" value="#46d7ad"></label></div>
+          </div>
+          <div class="laser-layout">
+            <section class="laser-cad-panel">
+              <header class="laser-panel-head"><div><strong>2D Part Workspace</strong><span id="laserDrawingInfo">Ready · XY plane · mm</span></div><div class="laser-coordinate" id="laserCoordinate">X 0.000 · Y 0.000</div></header>
+              <div class="laser-canvas-wrap"><canvas id="laserCanvas" width="1200" height="720" aria-label="2D laser part drawing workspace"></canvas><div class="laser-origin">XY · Work offset G54</div></div>
+              <div class="laser-statusbar"><span id="laserStatus" role="status">Select a tool or import a DXF/SVG drawing</span><span id="laserGeometryCount">0 contours</span><label><input id="laserShowGrid" type="checkbox" checked> Grid</label></div>
+              <div class="laser-dimension-strip" id="laserDimensionStrip">Select the Dimension tool, then pick two points to measure.</div>
+            </section>
+            <aside class="laser-side-panel">
+              <section class="laser-card"><header><span>01</span><h3>Machine & material</h3></header><div class="laser-fields">
+                <label>Controller<select id="laserController"><option>Mitsubishi M700</option><option>Mitsubishi M700V / M70V</option></select></label>
+                <label>Post profile<select id="laserPost"><option value="generic">Generic ISO · configurable M-codes</option></select></label>
+                <label>Units<select id="laserUnits"><option value="mm">Millimeter · G21</option><option value="inch">Inch · G20</option></select></label>
+                <label>Material<select id="laserMaterial"><option>Carbon steel</option><option>Stainless steel</option><option>Aluminum</option><option>Other</option></select></label>
+                <label>Sheet width (mm)<input id="laserSheetW" type="number" min="1" value="3000" step="any"></label><label>Sheet height (mm)<input id="laserSheetH" type="number" min="1" value="1500" step="any"></label>
+                <label>Thickness (mm)<input id="laserThickness" type="number" min="0.01" value="2" step="any"></label><label>Cut feed (mm/min)<input id="laserFeed" type="number" min="1" value="3000" step="any"></label>
+                <label>Power word address<select id="laserPowerAddress"><option value="">Not configured</option><option value="S">S</option><option value="P">P</option><option value="Q">Q</option></select></label><label>Laser power value<input id="laserPower" type="number" min="0" value="1000" step="any"></label><label class="laser-field-wide">Assist gas / process note<input id="laserGas" type="text" value="O2 · verify on machine"></label>
+              </div></section>
+              <section class="laser-card"><header><span>02</span><h3>Process & post</h3></header><div class="laser-fields">
+                <label>Laser ON M-code<input id="laserMOn" type="text" placeholder="Set from machine post"></label><label>Laser OFF M-code<input id="laserMOff" type="text" placeholder="Set from machine post"></label>
+                <label class="laser-field-wide">Power / ON block<select id="laserPowerMode"><option value="sameBlock">Power word and ON M-code in one block</option><option value="separate">Power word and ON M-code in separate blocks</option></select></label>
+              </div><p class="laser-hint">M-code và trình tự pierce/cut phụ thuộc nhà chế tạo máy, nguồn laser và PLC. Trường để trống sẽ xuất mã hình học kèm cảnh báo, không tự đoán lệnh laser.</p></section>
+              <section class="laser-card laser-ops-card"><header><span>03</span><h3>Cut sequence</h3><span id="laserOpCount" class="laser-count">0</span></header><div id="laserOperations" class="laser-operations"><div class="laser-empty">Import or draw contours to build the cut list.</div></div><div class="laser-sequence-actions"><button type="button" class="laser-action" id="laserAutoSequence">Auto inside-out</button><button type="button" class="laser-action" id="laserMoveUp">Move up</button><button type="button" class="laser-action" id="laserMoveDown">Move down</button><button type="button" class="laser-action" id="laserReverse">Reverse</button></div></section>
+              <section class="laser-card laser-code-card"><header><span>04</span><h3>NC program</h3><button class="laser-action" id="laserDownload" disabled>Export NC preview</button></header><pre id="laserCode"><code>Import or draw 2D geometry to generate an NC preview.</code></pre><div class="laser-play-controls"><button type="button" id="laserPlay" disabled>▶ Simulate</button><button type="button" id="laserStop" disabled>■ Stop</button><span id="laserSimStatus">Simulation idle</span></div><div class="laser-current-block">Current NC block <code id="laserCurrentBlock">—</code></div><input type="range" id="laserSimStep" min="0" max="0" value="0" disabled><div class="laser-hint" id="laserCodeWarning">NC output is a preview only.</div></section>
+            </aside>
           </div>
         </div>
       </section>

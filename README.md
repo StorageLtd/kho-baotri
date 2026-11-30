@@ -65,6 +65,10 @@ Telemetry CNC được đọc ngay sau đăng nhập, độc lập với kho, pr
 
 Độ mới tín hiệu dùng độ lệch thời gian đo từ server timestamp trên presence của chính phiên đăng nhập; không sửa đồng hồ Windows. Khi máy tính lệch hơn một phút, web hiển thị cảnh báo để sửa giờ thiết bị (nhật ký do cầu nối vẫn dùng giờ Windows). Không thay đổi API CNC/cầu nối/PMC. Kiểm thử trình duyệt tái hiện alarm endpoint lỗi và đồng hồ lệch 11 phút.
 
+## Bản xem trước lập trình laser Mitsubishi M700
+
+Trong menu web có mục **Lập trình laser MITSU** để vẽ/import DXF ASCII và SVG, bắt điểm, đo kích thước, quản lý thứ tự contour, mô phỏng XY, lưu dự án JSON và xuất NC dạng ISO G-code. Mã laser và địa chỉ power word phải được điền theo post của nhà chế tạo máy trước khi tải NC. Đây chưa phải postprocessor Mitsubishi/nhà chế tạo đã kiểm chứng; không có mặc định cho pierce, gas, focus/Z hoặc mã M. Đọc [hướng dẫn và giới hạn của module](docs/MITSU-LASER-M700.md) trước khi sử dụng.
+
 ## Bản CMMS nội bộ offline (12/11/2026)
 
 [Tải LTD-CMMS-Offline](downloads/LTD-CMMS-Offline-20261112.zip) · [Hướng dẫn](tools/ltd-cmms-offline/HUONG-DAN.md).
