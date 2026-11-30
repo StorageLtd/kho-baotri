@@ -67,7 +67,7 @@ Telemetry CNC được đọc ngay sau đăng nhập, độc lập với kho, pr
 
 ## Bản xem trước lập trình laser Mitsubishi M700
 
-Trong menu web có mục **Lập trình laser MITSU** để vẽ/import DXF ASCII và SVG, bắt điểm, đo kích thước, quản lý thứ tự contour, mô phỏng XY, lưu dự án JSON và xuất NC dạng ISO G-code. Mã laser và địa chỉ power word phải được điền theo post của nhà chế tạo máy trước khi tải NC. Đây chưa phải postprocessor Mitsubishi/nhà chế tạo đã kiểm chứng; không có mặc định cho pierce, gas, focus/Z hoặc mã M. Đọc [hướng dẫn và giới hạn của module](docs/MITSU-LASER-M700.md) trước khi sử dụng.
+Trong menu web có mục **Lập trình laser MITSU** dành cho ML2512HV2-R: khổ XY mặc định 2500 × 1250 mm, chọn gốc chương trình, vẽ/import DXF ASCII và SVG, bắt điểm đầu mút/trung điểm/tâm cung, đặt và kéo đường kích thước, quản lý thứ tự contour, mô phỏng XY, lưu dự án JSON và xem trước NC ISO. Gốc được chọn dịch tọa độ NC tương ứng với G54; phải thiết lập datum giống vậy trên máy. Post vẫn là ISO tổng quát, chưa xác nhận bởi Mitsubishi/nhà chế tạo và không có mặc định pierce, gas, focus/Z hay mã M. Trang giám sát CNC hiện chỉ kết nối FANUC FOCAS, chưa kết nối máy laser Mitsubishi. Xem [hướng dẫn và giới hạn](docs/MITSU-LASER-M700.md).
 
 ## Bản CMMS nội bộ offline (12/11/2026)
 
