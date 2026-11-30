@@ -13,7 +13,13 @@ body[data-page="mitsuLaserPage"] .topbar { position: static; }
 @media(max-width:1050px){.laser-layout{grid-template-columns:minmax(0,1fr)}.laser-side-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.laser-ops-card,.laser-code-card{grid-column:auto}}
 @media(max-width:650px){.laser-alert{align-items:flex-start;flex-direction:column;gap:3px}.laser-toolbar{gap:5px}.laser-tool-group{padding:0 3px;border:0}.laser-snap-group{margin-left:0}.laser-side-panel{grid-template-columns:minmax(0,1fr)}.laser-panel-head{align-items:flex-start;flex-direction:column}.laser-coordinate{white-space:normal}.laser-statusbar{flex-wrap:wrap}.laser-fields{gap:7px}.laser-canvas-wrap canvas{aspect-ratio:1/1}}
 .laser-field-wide { grid-column:1/-1; }
-.laser-line-precision label { display:grid; gap:3px; color:#9db0bf; font-size:9px; }
-.laser-line-precision input { width:95px; height:28px; padding:4px 6px; border:1px solid #344858; border-radius:4px; background:#0d151d; color:#dce7ef; font-size:10px; }
+.laser-inline-dimension { position:absolute; z-index:5; display:flex; align-items:center; gap:4px; max-width:calc(100% - 12px); padding:6px; border:1px solid #4a7180; border-radius:6px; background:#111d27f5; box-shadow:0 8px 24px #0009; }
+.laser-inline-dimension[hidden] { display:none; }
+.laser-inline-label { color:#c8d8e3; white-space:nowrap; font:10px system-ui,sans-serif; }
+.laser-inline-dimension input { width:88px; height:28px; padding:4px 6px; border:1px solid #4b6979; border-radius:4px; outline:0; background:#071018; color:#e8fff7; font:12px ui-monospace,monospace; }
+.laser-inline-dimension input:focus { border-color:#50d3ab; box-shadow:0 0 0 1px #50d3ab66; }
+.laser-inline-dimension button { height:28px; padding:4px 8px; border:1px solid #355448; border-radius:4px; background:#173c32; color:#bbf3df; cursor:pointer; font:600 10px system-ui,sans-serif; }
+.laser-inline-dimension button:last-child { border-color:#3b4b56; background:#1b2831; color:#b7c5ce; }
+@media(max-width:650px){.laser-inline-dimension{flex-wrap:wrap;max-width:calc(100% - 12px)}.laser-inline-label{flex-basis:100%}}
 .laser-current-block { margin-top:6px; color:#8da4b2; font-size:9px; }
 .laser-current-block code { display:block; overflow:hidden; margin-top:3px; padding:5px 7px; border:1px solid #304352; border-radius:4px; background:#101a23; color:#ffe28a; font:10px ui-monospace,monospace; text-overflow:ellipsis; white-space:nowrap; }

@@ -8,7 +8,7 @@
   <title>LTD VIET NAM - Cloud Maintenance System</title>
   <link rel="stylesheet" href="assets/css/app.css?v=20261123-journal-filters">
   <link rel="stylesheet" href="assets/css/fanuc-turning.css?v=10">
-  <link rel="stylesheet" href="assets/css/mitsu-laser.css?v=20261130-ml2512-r1">
+  <link rel="stylesheet" href="assets/css/mitsu-laser.css?v=20261130-ml2512-r2">
   <link rel="stylesheet" href="assets/css/cnc-report.css?v=20261107-tool-context">
   <link rel="stylesheet" href="assets/css/cnc-transfer.css?v=20261111-viewer-controls">
   <link rel="stylesheet" href="assets/css/cnc-dashboard.css?v=20261109-productivity">
@@ -539,7 +539,6 @@
             </div>
             <div class="laser-tool-group"><button type="button" class="laser-action" id="laserSaveProject">Save project</button><label class="laser-import">Open project<input type="file" id="laserProjectImport" accept=".json,application/json"></label></div>
             <div class="laser-tool-group"><label class="laser-import">Import 2D file<input type="file" id="laserImport" accept=".dxf,.svg,image/svg+xml,application/dxf"></label><button type="button" class="laser-action" id="laserNew">New drawing</button></div>
-            <div class="laser-tool-group laser-line-precision"><label>Line length · mm <input id="laserLineLength" type="number" min="0.001" step="any" placeholder="Free draw"></label></div>
             <div class="laser-tool-group laser-snap-group"><label><input id="laserSnap" type="checkbox" checked> Endpoint snap</label><label>Grid <select id="laserGrid"><option value="0.5">0.5 mm</option><option value="1" selected>1 mm</option><option value="5">5 mm</option><option value="10">10 mm</option><option value="0">Off</option></select></label><label>Stroke <input type="color" id="laserColor" value="#46d7ad"></label></div>
           </div>
           <div class="laser-layout">
@@ -547,7 +546,7 @@
               <header class="laser-panel-head"><div><strong>2D Part Workspace</strong><span id="laserDrawingInfo">Ready · XY plane · mm</span></div><div class="laser-coordinate" id="laserCoordinate">X 0.000 · Y 0.000</div></header>
               <div class="laser-canvas-wrap"><canvas id="laserCanvas" width="1200" height="720" aria-label="2D laser part drawing workspace"></canvas><div class="laser-origin">Program datum · G54</div></div>
               <div class="laser-statusbar"><span id="laserStatus" role="status">Select a tool or import a DXF/SVG drawing</span><span id="laserGeometryCount">0 contours</span><label><input id="laserShowGrid" type="checkbox" checked> Grid</label></div>
-              <div class="laser-dimension-strip" id="laserDimensionStrip">Dimension: pick two snap points, then place or drag the dimension line.</div>
+              <div class="laser-dimension-strip" id="laserDimensionStrip">Line: click a start point and end point, then enter its exact length. Dimension: pick two points; double-click its label to edit.</div>
             </section>
             <aside class="laser-side-panel">
               <section class="laser-card"><header><span>01</span><h3>Machine & material</h3></header><div class="laser-fields">
