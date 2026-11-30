@@ -522,7 +522,7 @@
 
       <section class="content" id="mitsuLaserPage" hidden>
         <div class="laser-app">
-          <div class="laser-alert"><strong>NC Preview · ML2512HV2-R · Mitsubishi M700</strong><span>Vùng làm việc mặc định 2500 × 1250 mm theo hành trình X/Y của ML2512HV2-R. Chọn Program origin để dịch tọa độ NC; phải căn gốc G54 trên máy theo đúng lựa chọn. Post hiện là ISO tổng quát, cần xác minh trên máy trước khi gia công.</span></div>
+          <div class="laser-alert"><strong>NC Preview · ML2512HV2-R · Mitsubishi M700</strong><span>Khổ phôi mặc định 2440 × 1220 mm; hành trình máy X/Y/Z là 2500 × 1250 × 300 mm. Chọn Program origin để dịch tọa độ NC; phải căn gốc G54 trên máy theo đúng lựa chọn. Post hiện là ISO tổng quát, cần xác minh trên máy trước khi gia công.</span></div>
           <div class="laser-toolbar" role="toolbar" aria-label="CAD drawing tools">
             <div class="laser-tool-group">
               <button type="button" class="laser-tool active" data-laser-tool="select">↖<small>Select</small></button>
@@ -555,7 +555,7 @@
                 <label>Post profile<select id="laserPost"><option value="generic">Generic ISO · configurable M-codes</option></select></label>
                 <label>Units<select id="laserUnits"><option value="mm">Millimeter · G21</option><option value="inch">Inch · G20</option></select></label>
                 <label>Material<select id="laserMaterial"><option>Carbon steel</option><option>Stainless steel</option><option>Aluminum</option><option>Other</option></select></label>
-                <label>Sheet width (mm)<input id="laserSheetW" type="number" min="1" value="2500" step="any"></label><label>Sheet height (mm)<input id="laserSheetH" type="number" min="1" value="1250" step="any"></label>
+                <label>Sheet width (mm)<input id="laserSheetW" type="number" min="1" value="2440" step="any"></label><label>Sheet height (mm)<input id="laserSheetH" type="number" min="1" value="1220" step="any"></label>
                 <label>Program origin<select id="laserOrigin"><option value="lower-left">Lower left · X0 Y0</option><option value="lower-right">Lower right</option><option value="upper-left">Upper left</option><option value="upper-right">Upper right</option><option value="center">Sheet center</option></select></label><label>Work offset<input value="G54 · set on machine" readonly></label>
                 <label>Thickness (mm)<input id="laserThickness" type="number" min="0.01" value="2" step="any"></label><label>Cut feed (mm/min)<input id="laserFeed" type="number" min="1" value="3000" step="any"></label>
                 <label>Power word address<select id="laserPowerAddress"><option value="">Not configured</option><option value="S">S</option><option value="P">P</option><option value="Q">Q</option></select></label><label>Laser power value<input id="laserPower" type="number" min="0" value="1000" step="any"></label><label class="laser-field-wide">Assist gas / process note<input id="laserGas" type="text" value="O2 · verify on machine"></label>
