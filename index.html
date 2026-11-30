@@ -8,7 +8,7 @@
   <title>LTD VIET NAM - Cloud Maintenance System</title>
   <link rel="stylesheet" href="assets/css/app.css?v=20261123-journal-filters">
   <link rel="stylesheet" href="assets/css/fanuc-turning.css?v=10">
-  <link rel="stylesheet" href="assets/css/mitsu-laser.css?v=20261130-ml2512-r4">
+  <link rel="stylesheet" href="assets/css/mitsu-laser.css?v=20261130-ml2512-r5">
   <link rel="stylesheet" href="assets/css/cnc-report.css?v=20261107-tool-context">
   <link rel="stylesheet" href="assets/css/cnc-transfer.css?v=20261111-viewer-controls">
   <link rel="stylesheet" href="assets/css/cnc-dashboard.css?v=20261109-productivity">
@@ -530,6 +530,8 @@
               <button type="button" class="laser-tool" data-laser-tool="line">╱<small>Line</small></button>
               <button type="button" class="laser-tool" data-laser-tool="rect">□<small>Rectangle</small></button>
               <button type="button" class="laser-tool" data-laser-tool="circle">○<small>Circle</small></button>
+              <button type="button" class="laser-tool" data-laser-tool="arc">⌒<small>3-Point Arc</small></button>
+              <button type="button" class="laser-tool" data-laser-tool="polygon">⬡<small>Polygon</small></button>
               <button type="button" class="laser-tool" data-laser-tool="dimension">↔<small>Dimension</small></button>
               <button type="button" class="laser-tool" data-laser-tool="offset">⇄<small>Offset</small></button>
               <button type="button" class="laser-tool" data-laser-tool="trim">✂<small>Trim</small></button>
@@ -542,7 +544,7 @@
             </div>
             <div class="laser-tool-group"><button type="button" class="laser-action" id="laserSaveProject">Save project</button><label class="laser-import">Open project<input type="file" id="laserProjectImport" accept=".json,application/json"></label></div>
             <div class="laser-tool-group"><label class="laser-import">Import 2D file<input type="file" id="laserImport" accept=".dxf,.svg,image/svg+xml,application/dxf"></label><button type="button" class="laser-action" id="laserNew">New drawing</button></div>
-            <div class="laser-tool-group laser-snap-group"><label><input id="laserSnap" type="checkbox" checked> Object snap</label><label>Grid <select id="laserGrid"><option value="0.5">0.5 mm</option><option value="1" selected>1 mm</option><option value="5">5 mm</option><option value="10">10 mm</option><option value="0">Off</option></select></label><label>Stroke <input type="color" id="laserColor" value="#46d7ad"></label></div>
+            <div class="laser-tool-group laser-snap-group"><label><input id="laserSnap" type="checkbox" checked> Object snap</label><label>Snap <select id="laserSnapMode"><option value="all">All</option><option value="endpoint">Endpoint</option><option value="midpoint">Midpoint</option><option value="center">Center</option><option value="quadrant">Quadrant</option></select></label><label>Sides <input id="laserPolygonSides" type="number" min="3" max="64" value="6" style="width:52px"></label><label>Grid <select id="laserGrid"><option value="0.5">0.5 mm</option><option value="1" selected>1 mm</option><option value="5">5 mm</option><option value="10">10 mm</option><option value="0">Off</option></select></label><label>Stroke <input type="color" id="laserColor" value="#46d7ad"></label></div>
           </div>
           <div class="laser-layout">
             <section class="laser-cad-panel">
