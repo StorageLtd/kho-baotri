@@ -4,7 +4,7 @@ import { initMitsuLaser } from "./mitsu-laser.js?v=20261130-ml2512-r5";
 import {openCncTransfer,clearCncTransferSessions} from "./cnc-transfer-ui.js?v=20261111-viewer-controls";
 import {buildCncReport,vnDate} from "./cnc-reports.js?v=20261111-viewer-controls";
 ﻿import { downloadInventoryWorkbook } from "./inventory-xlsx.js?v=20261123-stock-month";
-import { maintenancePlan, repairHistoryForm, alarmHistoryForm, movementVoucherForm, downloadMaintenanceWorkbook } from "./maintenance-xlsx.js?v=20261111-viewer-controls";
+import { maintenancePlan, repairHistoryForm, alarmHistoryForm, movementVoucherForm, downloadMaintenanceWorkbook } from "./maintenance-xlsx.js?v=20261211-workshop-export";
 import {renderMachineModel} from "./cnc-machine-shop.js?v=20261109-work-offset-tray";
 import {renderCncOperatorScreen} from "./cnc-operator-screen.js?v=20261110-transfer-tool";
 import { openCncReports } from "./cnc-report-ui.js?v=20261111-viewer-controls";
@@ -525,7 +525,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
         els.adminAuditPanel.hidden = true;
       }
       const selector = '#addBtn,#addMachineMainBtn,#addCncMainBtn,#addJobMainBtn,#addMachineBtn,#addCncBtn,#addMaintenanceMachineBtn,#removeItemImageBtn,#itemForm [type="submit"],#moveForm [type="submit"],#cncForm [type="submit"],#machineForm [type="submit"],#jobForm [type="submit"],#historyForm [type="submit"],[data-cmms-action],[data-cnc-action="edit"],[data-cnc-action="delete"],[data-cnc-action="transfer"]';
-      const readActions = new Set(['exportMovementVoucher','toggleMaintenanceMachine']);
+      const readActions = new Set(['exportMovementVoucher','toggleMaintenanceMachine','exportMaintenanceMachine']);
       document.querySelectorAll(selector).forEach(button => {
         if(readActions.has(button.dataset.cmmsAction))return;
         const historyAdmin = ['openHistoryDialog','deleteHistory'].includes(button.dataset.cmmsAction) || button.closest('#historyForm');
@@ -1124,6 +1124,13 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
 
     function recurrenceLabel(job) { return frequencyDetails[recurrenceForJob(job)].label; }
 
+    function maintenanceWorkshop(machine) {
+      const text = [machine.name, machine.model, machine.type, machine.category].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+      if (/(single\s*wire\s*saw|wire\s*saw|tube\s*saw|\blap\b|lapping|neway|blanchard|blamchard|laser)/.test(text)) return 'cnc';
+      if (/(oven\s*[12]|\brobot\b|may nen khi|air compressor|compressor)/.test(text)) return 'welding';
+      return 'other';
+    }
+
     function renderMaintenanceJobsTable() {
       const term = els.jobSearchInput.value.trim().toLowerCase();
       const todayStr = new Date().toISOString().slice(0, 10);
@@ -1134,7 +1141,11 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
         return;
       }
 
-      els.maintenanceScheduleBoard.innerHTML = visibleMachines.map(machine => {
+      const workshopOrder = {
+        cnc: ['single wiresaw', 'tube saw', 'lap', 'neway', 'blanchard', 'blamchard', 'laser'],
+        welding: ['oven 1', 'oven 2', 'robot', 'may nen khi', 'compressor']
+      };
+      const renderMachine = machine => {
         const jobs = maintenanceJobs.filter(j => j.machineId === machine.id && (!term || [j.jobName, j.desc, j.owner, machine.name].join(" ").toLowerCase().includes(term))).sort((a, b) => String(a.nextDate).localeCompare(String(b.nextDate)));
         const dueCount = jobs.filter(j => j.nextDate && j.nextDate <= todayStr).length;
         const isExpanded = expandedMaintenanceMachineIds.has(machine.id);
@@ -1146,7 +1157,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
               <span class="maintenance-machine-state ${dueCount ? "due" : "ok"}">${dueCount ? `Cần bảo trì: ${dueCount}` : "Đúng lịch"}</span>
               <span class="maintenance-machine-chevron" aria-hidden="true">${isExpanded ? "⌃" : "⌄"}</span>
             </button>
-            <button class="btn primary maintenance-machine-add" type="button" data-cmms-action="addMachineJob" data-cmms-id="${escapeHtml(machine.id)}">Thêm hạng mục</button>
+            <div class="maintenance-machine-buttons"><button class="btn maintenance-machine-export" type="button" data-cmms-action="exportMaintenanceMachine" data-cmms-id="${escapeHtml(machine.id)}">Xuất lịch máy</button><button class="btn primary maintenance-machine-add" type="button" data-cmms-action="addMachineJob" data-cmms-id="${escapeHtml(machine.id)}">Thêm hạng mục</button></div>
           </div>
           <div class="maintenance-machine-jobs" ${isExpanded ? "" : "hidden"}>
           ${jobs.length ? `<div class="maintenance-task-head" aria-hidden="true"><span>Hạng mục / Công việc</span><span>Chu kỳ</span><span>Kỳ kế tiếp</span><span>Phụ trách</span><span>Thao tác</span></div>` : ""}
@@ -1166,7 +1177,21 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
           }).join("") : `<div class="maintenance-empty">Máy này chưa có lịch bảo trì. Chọn “Thêm hạng mục” để tạo kế hoạch đầu tiên.</div>`}
           </div>
         </article>`;
-      }).join("");
+      };
+      const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+      const groups = [
+        {id:'cnc', title:'Xưởng CNC', subtitle:'Single Wiresaw · Tube Saw · LAP · CNC Neway · Blanchard · Laser'},
+        {id:'welding', title:'Xưởng hàn', subtitle:'Oven 1 · Oven 2 · Robot · Máy nén khí'}
+      ];
+      els.maintenanceScheduleBoard.innerHTML = groups.map(group => {
+        const members = visibleMachines.filter(machine => maintenanceWorkshop(machine) === group.id).sort((a,b) => {
+          const nameA=normalize(a.name),nameB=normalize(b.name),order=workshopOrder[group.id];
+          const rank=name=>{const index=order.findIndex(alias=>name.includes(alias));return index<0?order.length:index;};
+          return rank(nameA)-rank(nameB)||nameA.localeCompare(nameB,'vi',{numeric:true});
+        });
+        if (!members.length && term) return '';
+        return `<section class="maintenance-workshop"><header class="maintenance-workshop-head"><div><h3>${group.title}</h3><p>${group.subtitle}</p></div><strong>${members.length} máy</strong></header><div class="maintenance-workshop-machines">${members.length?members.map(renderMachine).join(''):'<div class="maintenance-empty">Chưa có máy thuộc xưởng này trong danh sách.</div>'}</div></section>`;
+      }).join('') + (visibleMachines.some(machine => maintenanceWorkshop(machine) === 'other') ? `<section class="maintenance-workshop maintenance-workshop-unassigned"><header class="maintenance-workshop-head"><div><h3>Chưa phân xưởng</h3><p>Thiết bị chưa khớp với các tên máy trong hai xưởng.</p></div></header><div class="maintenance-workshop-machines">${visibleMachines.filter(machine => maintenanceWorkshop(machine) === 'other').map(renderMachine).join('')}</div></section>` : '');
     }
 
     function toggleMaintenanceMachine(id) {
@@ -1640,12 +1665,12 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
     }
 
     // Data from Firebase is never interpreted as JavaScript event-handler source.
-    const rowActions = Object.freeze({openMoveDialog,openItemDialog,deleteItem,exportMovementVoucher,openMachineDialog,deleteMachine,autoCreateRepairHistoryFromCncAlarm,toggleMaintenanceMachine,completeAndRenewJob,openJobDialog,deleteJob,openHistoryDialog,deleteHistory,addMachineJob:id=>openJobDialog('',id)});
+    const rowActions = Object.freeze({openMoveDialog,openItemDialog,deleteItem,exportMovementVoucher,openMachineDialog,deleteMachine,autoCreateRepairHistoryFromCncAlarm,toggleMaintenanceMachine,exportMaintenanceMachine,completeAndRenewJob,openJobDialog,deleteJob,openHistoryDialog,deleteHistory,addMachineJob:id=>openJobDialog('',id)});
     document.addEventListener('click',event=>{
       const target=event.target.closest('[data-cmms-action]');
       if(!target || !appStarted || !Object.hasOwn(rowActions,target.dataset.cmmsAction))return;
       if(target.disabled)return;
-      rowActions[target.dataset.cmmsAction](target.dataset.cmmsId);
+      rowActions[target.dataset.cmmsAction](target.dataset.cmmsId,target);
     });
     document.addEventListener('error',event=>{
       if(event.target instanceof HTMLImageElement && event.target.classList.contains('table-thumb'))event.target.remove();
@@ -1806,6 +1831,11 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
     }
     els.exportJobBtn.addEventListener("click", () => exportMaintenanceForm(els.exportJobBtn, () => maintenancePlan(maintenanceJobs, machines, {recurrenceLabel})));
     els.exportHistoryBtn.addEventListener("click", () => exportMaintenanceForm(els.exportHistoryBtn, () => repairHistoryForm(repairHistory)));
+    function exportMaintenanceMachine(id,button) {
+      const machine = machines.find(item => item.id === id);
+      if (!machine) return showToast('Không tìm thấy thiết bị để xuất lịch.');
+      return exportMaintenanceForm(button, () => maintenancePlan(maintenanceJobs, machines, {recurrenceLabel,machine}));
+    }
 
     function movementVoucherNumber(movement, movements = stockMovements) {
       const dateFormatter = new Intl.DateTimeFormat("sv-SE", {

@@ -12,14 +12,16 @@ function dateValue(value){
 }
 const displayDay=value=>{const date=dateValue(value);return date?new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',year:'numeric'}).format(date):'Chưa có ngày'};
 const compareText=(a,b)=>String(a??'').localeCompare(String(b??''),'vi',{numeric:true});
-export function maintenancePlan(jobs,machines,{generatedAt=new Date(),recurrenceLabel=()=>''}={}){
+export function maintenancePlan(jobs,machines,{generatedAt=new Date(),recurrenceLabel=()=>'',machine=null}={}){
+ if(machine)jobs=jobs.filter(job=>job.machineId===machine.id);
  const today=dayFormatter.format(generatedAt),lookup=new Map(machines.map(m=>[m.id,m]));
  const ordered=jobs.map(job=>({job,date:dateValue(job.nextDate),machine:lookup.get(job.machineId)||{}})).sort((a,b)=>(a.date?+a.date:Infinity)-(b.date?+b.date:Infinity)||compareText(a.job.machineName||a.machine.name,b.job.machineName||b.machine.name)||compareText(a.job.jobName,b.job.jobName));
  const state=date=>!date?'Chưa có ngày':dayFormatter.format(date)<today?'Quá hạn':dayFormatter.format(date)===today?'Đến hạn hôm nay':'Đã lên lịch';
- return {title:'KẾ HOẠCH BẢO TRÌ THIẾT BỊ',sheetName:'Kế hoạch bảo trì',tableName:'LTDMaintenancePlan',filename:'LTD-Ke-hoach-bao-tri',
+ const machineLabel=String(machine?.name||'').trim(),safeMachine=machineLabel.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').replace(/\s+/g,'-').slice(0,72);
+ return {title:'KẾ HOẠCH BẢO TRÌ THIẾT BỊ'+(machineLabel?' — '+machineLabel:''),sheetName:'Kế hoạch bảo trì',tableName:machine?'LTDMaintenanceMachinePlan':'LTDMaintenancePlan',filename:'LTD-Ke-hoach-bao-tri'+(safeMachine?'-'+safeMachine:''),
   headings:['STT','Ngày đến hạn','Trạng thái','Tên máy','Model','Số Serial','Hạng mục bảo trì','Chu kỳ','Người phụ trách','Thời lượng dự kiến','Người lập','Công việc / Checklist'],
   widths:[6,16,20,25,16,18,28,16,22,18,22,48],statusColumn:2,
-  summary:[['TỔNG CÔNG VIỆC',jobs.length],['QUÁ HẠN',ordered.filter(x=>state(x.date)==='Quá hạn').length],['ĐẾN HẠN HÔM NAY',ordered.filter(x=>state(x.date)==='Đến hạn hôm nay').length]],
+  summary:machine?[['THIẾT BỊ',machineLabel],['TỔNG CÔNG VIỆC',jobs.length],['QUÁ HẠN',ordered.filter(x=>state(x.date)==='Quá hạn').length]]:[['TỔNG CÔNG VIỆC',jobs.length],['QUÁ HẠN',ordered.filter(x=>state(x.date)==='Quá hạn').length],['ĐẾN HẠN HÔM NAY',ordered.filter(x=>state(x.date)==='Đến hạn hôm nay').length]],
   data:ordered.map(({job:j,date,machine:m},i)=>[i+1,displayDay(j.nextDate),state(date),j.machineName||m.name||'',m.model||'',m.serial||'',j.jobName||'',recurrenceLabel(j),j.owner||'',j.estimatedTime||'',j.createdBy||'',j.desc||''])};
 }
 export function repairHistoryForm(records){
