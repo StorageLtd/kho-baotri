@@ -1180,8 +1180,8 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       };
       const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       const groups = [
-        {id:'cnc', title:'Xưởng CNC', subtitle:'Single Wiresaw · Tube Saw · LAP · CNC Neway · Blanchard · Laser'},
-        {id:'welding', title:'Xưởng hàn', subtitle:'Oven 1 · Oven 2 · Robot · Máy nén khí'}
+        {id:'cnc', title:'XƯỞNG CNC', subtitle:'SINGLE WIRESAW · TUBE SAW · LAP · CNC NEWAY · BLANCHARD · LASER'},
+        {id:'welding', title:'XƯỞNG HÀN', subtitle:'OVEN 1 · OVEN 2 · ROBOT · MÁY NÉN KHÍ'}
       ];
       els.maintenanceScheduleBoard.innerHTML = groups.map(group => {
         const members = visibleMachines.filter(machine => maintenanceWorkshop(machine) === group.id).sort((a,b) => {
