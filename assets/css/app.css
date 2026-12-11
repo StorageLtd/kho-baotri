@@ -66,6 +66,7 @@
     .maintenance-machine-add { align-self: center; margin-right: 10px; flex: 0 0 auto; }
     .maintenance-machine-buttons { display: flex; align-items: center; gap: 7px; padding: 0 10px 0 0; flex: 0 0 auto; }
     .maintenance-machine-buttons .maintenance-machine-add { margin: 0; }
+    .maintenance-machine-buttons .maintenance-machine-delete { width: 34px; height: 34px; flex: 0 0 auto; }
     .maintenance-machine-export { min-height: 34px; padding: 0 10px; font-size: 12px; white-space: nowrap; }
     .maintenance-machine-name strong { display: block; font-size: 15px; }
     .maintenance-machine-name small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }

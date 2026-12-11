@@ -1127,7 +1127,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
 
     function maintenanceWorkshop(machine) {
       const text = [machine.name, machine.model, machine.type, machine.category, machine.vendor].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
-      if (/laser/.test(text)) return 'cnc';
+      if (/laser|(?:ml\s*)?2512\s*hv2(?:\s*r)?/.test(text)) return 'cnc';
       if (['cnc','welding','unassigned'].includes(machine.workshop)) return machine.workshop;
       if (/king\s*pow(?:e|er)/.test(text)) return 'unassigned';
       if (/(single\s*wire\s*saw|wire\s*saw|tube\s*saw|\blap\b|lapping|neway|blanchard|blamchard|laser)/.test(text)) return 'cnc';
@@ -1161,7 +1161,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
               <span class="maintenance-machine-state ${dueCount ? "due" : "ok"}">${dueCount ? `Cần bảo trì: ${dueCount}` : "Đúng lịch"}</span>
               <span class="maintenance-machine-chevron" aria-hidden="true">${isExpanded ? "⌃" : "⌄"}</span>
             </button>
-            <div class="maintenance-machine-buttons"><button class="btn maintenance-machine-export" type="button" data-cmms-action="exportMaintenanceMachine" data-cmms-id="${escapeHtml(machine.id)}">Xuất lịch máy</button><button class="btn primary maintenance-machine-add" type="button" data-cmms-action="addMachineJob" data-cmms-id="${escapeHtml(machine.id)}">Thêm hạng mục</button></div>
+            <div class="maintenance-machine-buttons"><button class="btn maintenance-machine-export" type="button" data-cmms-action="exportMaintenanceMachine" data-cmms-id="${escapeHtml(machine.id)}">Xuất lịch máy</button><button class="btn primary maintenance-machine-add" type="button" data-cmms-action="addMachineJob" data-cmms-id="${escapeHtml(machine.id)}">Thêm hạng mục</button><button class="icon-btn danger maintenance-machine-delete" type="button" data-cmms-action="deleteMachine" data-cmms-id="${escapeHtml(machine.id)}" title="Xóa máy và lịch bảo trì liên quan" aria-label="Xóa máy ${escapeHtml(machine.name)}">${deleteIcon}</button></div>
           </div>
           <div class="maintenance-machine-jobs" ${isExpanded ? "" : "hidden"}>
           ${jobs.length ? `<div class="maintenance-task-head" aria-hidden="true"><span>Hạng mục / Công việc</span><span>Chu kỳ</span><span>Kỳ kế tiếp</span><span>Phụ trách</span><span>Thao tác</span></div>` : ""}
