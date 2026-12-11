@@ -22,6 +22,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
 
     let items = [];
     let itemImageRevision = 0;
+    let jobImageRevision = 0;
     let activities = [];
     let repairHistory = [];
     let stockMovements = [];
@@ -191,6 +192,11 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       jOwner: document.querySelector("#jOwnerInput"),
       jEstimatedTime: document.querySelector("#jEstimatedTimeInput"),
       jDesc: document.querySelector("#jDescInput"),
+      jobImageInput: document.querySelector("#jobImageInput"),
+      jobImageData: document.querySelector("#jobImageDataHidden"),
+      jobImagePreviewWrap: document.querySelector("#jobImagePreviewWrap"),
+      jobImagePreview: document.querySelector("#jobImagePreview"),
+      removeJobImageBtn: document.querySelector("#removeJobImageBtn"),
 
       loginForm: document.querySelector("#loginForm"),
       emailInput: document.querySelector("#emailInput"),
@@ -1171,7 +1177,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
               <div><strong>${escapeHtml(job.jobName)}</strong><small>${escapeHtml(job.desc || "Chưa có checklist kỹ thuật")}</small></div>
               <div data-label="Chu kỳ"><strong>${escapeHtml(recurrenceLabel(job))}</strong></div>
               <div data-label="Kỳ kế tiếp"><strong style="color:${due ? "var(--danger)" : "var(--ok)"}">${formatDateDisplay(job.nextDate)}</strong></div>
-              <div data-label="Phụ trách"><strong>${escapeHtml(job.owner || "Chưa phân công")}</strong>${job.estimatedTime || job.createdBy ? `<small>${escapeHtml([job.estimatedTime, job.createdBy && `Lập: ${job.createdBy}`].filter(Boolean).join(" · "))}</small>` : ""}</div>
+              <div class="maintenance-owner-cell" data-label="Phụ trách"><div><strong>${escapeHtml(job.owner || "Chưa phân công")}</strong>${job.estimatedTime || job.createdBy ? `<small>${escapeHtml([job.estimatedTime, job.createdBy && `Lập: ${job.createdBy}`].filter(Boolean).join(" · "))}</small>` : ""}</div>${job.image ? `<button class="maintenance-job-photo" type="button" data-maintenance-job-image="${escapeHtml(job.id)}" title="Xem ảnh hạng mục"><img src="${escapeHtml(job.image)}" alt="Ảnh hạng mục" loading="lazy"></button>` : ""}</div>
               <div class="maintenance-task-actions">
                 <button class="icon-btn" type="button" title="Hoàn tất kỳ này" data-cmms-action="completeAndRenewJob" data-cmms-id="${escapeHtml(job.id)}">${checkIcon}</button>
                 <button class="icon-btn" type="button" title="Sửa lịch" data-cmms-action="openJobDialog" data-cmms-id="${escapeHtml(job.id)}">${editIcon}</button>
@@ -1254,6 +1260,27 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       imageViewerDialog.showModal();
     }
 
+    async function compressJobImage(file) {
+      if (!file.type.startsWith("image/")) throw new Error("Vui lòng chọn tệp ảnh hợp lệ.");
+      if (file.size > 15 * 1024 * 1024) throw new Error("Ảnh vượt quá 15 MB. Vui lòng chọn ảnh nhỏ hơn.");
+      let bitmap;
+      try { bitmap = await createImageBitmap(file); }
+      catch { throw new Error("Không thể đọc ảnh này. Vui lòng thử tệp ảnh khác."); }
+      const scale = Math.min(1, 1440 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      let data = canvas.toDataURL("image/jpeg", 0.82);
+      if (data.length > 1_800_000) data = canvas.toDataURL("image/jpeg", 0.65);
+      if (data.length > 2_200_000) throw new Error("Ảnh vẫn quá lớn sau khi nén. Vui lòng chọn ảnh nhỏ hơn.");
+      return data;
+    }
+
     function openTextViewer(title, body) {
       textViewerTitle.textContent = title || "Chi tiết nội dung";
       textViewerBody.textContent = body || "-";
@@ -1284,6 +1311,12 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
           if (h?.image) src = h.image;
         }
         openImageViewer(src);
+        return;
+      }
+      const jobPhoto = e.target.closest("[data-maintenance-job-image]");
+      if (jobPhoto) {
+        const job = maintenanceJobs.find(x => x.id === jobPhoto.dataset.maintenanceJobImage);
+        if (job?.image) openImageViewer(job.image);
       }
     });
 
@@ -1505,6 +1538,11 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       }
       updateMachineSelectOptions();
       const j = maintenanceJobs.find(x => x.id === id);
+      jobImageRevision++;
+      els.jobImageInput.value = "";
+      els.jobImageData.value = j?.image || "";
+      els.jobImagePreview.src = j?.image || "";
+      els.jobImagePreviewWrap.hidden = !j?.image;
       els.jobTitle.textContent = j ? "Sửa đổi thông tin Job" : "Thiết lập Job Bảo trì mới";
       els.jId.value = j?.id || "";
       els.jMachineSelect.value = j?.machineId || selectedMachineId || "";
@@ -1516,7 +1554,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       els.jDesc.value = j?.desc || "";
       els.jobDialog.showModal();
     }
-    function closeJobDialog() { els.jobDialog.close(); els.jobForm.reset(); }
+    function closeJobDialog() { jobImageRevision++; els.jobDialog.close(); els.jobForm.reset(); els.jobImageInput.value = ""; els.jobImageData.value = ""; els.jobImagePreview.removeAttribute("src"); els.jobImagePreviewWrap.hidden = true; }
 
     async function saveJob(e) {
       e.preventDefault();
@@ -1538,7 +1576,8 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
         owner: els.jOwner.value.trim(),
         estimatedTime: els.jEstimatedTime.value.trim(),
         createdBy: maintenanceJobs.find(x => x.id === id)?.createdBy || displayName(),
-        desc: els.jDesc.value.trim()
+        desc: els.jDesc.value.trim(),
+        image: els.jobImageData.value || ""
       };
 
       const idx = maintenanceJobs.findIndex(x => x.id === id);
@@ -1771,6 +1810,30 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       els.itemImagePreview.removeAttribute("src");
       els.itemImagePreviewWrap.style.display = "none";
       showToast("Đã bỏ ảnh khỏi form. Nhấn Lưu để cập nhật linh kiện.");
+    });
+    els.removeJobImageBtn.addEventListener("click", () => {
+      jobImageRevision++;
+      els.jobImageInput.value = "";
+      els.jobImageData.value = "";
+      els.jobImagePreview.removeAttribute("src");
+      els.jobImagePreviewWrap.hidden = true;
+      showToast("Đã bỏ ảnh khỏi hạng mục. Nhấn Lưu kế hoạch để cập nhật.");
+    });
+    els.jobImageInput.addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const revision = ++jobImageRevision;
+      try {
+        const image = await compressJobImage(file);
+        if (revision !== jobImageRevision) return;
+        els.jobImageData.value = image;
+        els.jobImagePreview.src = image;
+        els.jobImagePreviewWrap.hidden = false;
+      } catch (error) {
+        if (revision !== jobImageRevision) return;
+        els.jobImageInput.value = "";
+        showToast(error.message || "Không thể tải ảnh.");
+      }
     });
     els.itemImageInput.addEventListener("change", function(e) {
       const file = e.target.files[0]; if (!file) return;

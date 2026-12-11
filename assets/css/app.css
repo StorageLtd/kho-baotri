@@ -448,6 +448,45 @@
       transform: scale(1.05);
     }
 
+    .job-image-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .job-image-preview-wrap[hidden] { display: none; }
+    .job-image-preview-wrap img {
+      max-width: 240px;
+      max-height: 160px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      object-fit: contain;
+      background: #fff;
+    }
+    .maintenance-owner-cell {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .maintenance-job-photo {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+      padding: 2px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface, #fff);
+      cursor: zoom-in;
+    }
+    .maintenance-job-photo img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+
 
     /* Compact table rows for inventory, maintenance jobs, and repair history */
     table.data-table th,
