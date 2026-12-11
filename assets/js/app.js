@@ -1127,6 +1127,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
 
     function maintenanceWorkshop(machine) {
       const text = [machine.name, machine.model, machine.type, machine.category, machine.vendor].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+      if (/laser/.test(text)) return 'cnc';
       if (['cnc','welding','unassigned'].includes(machine.workshop)) return machine.workshop;
       if (/king\s*pow(?:e|er)/.test(text)) return 'unassigned';
       if (/(single\s*wire\s*saw|wire\s*saw|tube\s*saw|\blap\b|lapping|neway|blanchard|blamchard|laser)/.test(text)) return 'cnc';
@@ -1452,7 +1453,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       els.machineTitle.textContent = m ? "Sửa thông tin máy móc" : "Thêm máy thiết bị mới";
       els.mId.value = m?.id || "";
       els.mName.value = m?.name || "";
-      els.mWorkshop.value = m?.workshop || (m ? maintenanceWorkshop(m) : "");
+      els.mWorkshop.value = m ? maintenanceWorkshop(m) : "";
       els.mModel.value = m?.model || "";
       els.mSerial.value = m?.serial || "";
       els.mSetupDate.value = m?.setupDate || new Date().toISOString().slice(0,10);
