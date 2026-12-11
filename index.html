@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src 'self' https://www.gstatic.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://ltdst-80b3e-default-rtdb.asia-southeast1.firebasedatabase.app https://ltdst-80b3e.firebaseapp.com http://127.0.0.1:8766; frame-src https://ltdst-80b3e.firebaseapp.com https://apis.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>LTD VIET NAM - Cloud Maintenance System</title>
-  <link rel="stylesheet" href="assets/css/app.css?v=20261211-workshop-columns">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261211-workshop-assignment">
   <link rel="stylesheet" href="assets/css/fanuc-turning.css?v=10">
   <link rel="stylesheet" href="assets/css/mitsu-laser.css?v=20261130-ml2512-r5">
   <link rel="stylesheet" href="assets/css/cnc-report.css?v=20261107-tool-context">
@@ -873,6 +873,15 @@
           <input class="input" id="mNameInput" required placeholder="Ví dụ: Máy Cắt Laser Fiber CO2 CNC">
         </div>
         <div class="field">
+          <label for="mWorkshopInput">Phân xưởng</label>
+          <select class="input" id="mWorkshopInput" required>
+            <option value="" disabled selected>Chọn phân xưởng</option>
+            <option value="cnc">XƯỞNG CNC</option>
+            <option value="welding">XƯỞNG HÀN</option>
+            <option value="unassigned">CHƯA PHÂN XƯỞNG</option>
+          </select>
+        </div>
+        <div class="field">
           <label for="mModelInput">Model máy</label>
           <input class="input" id="mModelInput" required placeholder="Ví dụ: VF-2SS / FIBER 3015">
         </div>
@@ -1064,6 +1073,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="assets/js/app.js?v=20261211-workshop-columns"></script>
+  <script type="module" src="assets/js/app.js?v=20261211-workshop-assignment"></script>
 </body>
 </html>

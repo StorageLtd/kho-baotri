@@ -172,6 +172,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       machineTitle: document.querySelector("#machineTitle"),
       mId: document.querySelector("#machineId"),
       mName: document.querySelector("#mNameInput"),
+      mWorkshop: document.querySelector("#mWorkshopInput"),
       mModel: document.querySelector("#mModelInput"),
       mSerial: document.querySelector("#mSerialInput"),
       mSetupDate: document.querySelector("#mSetupDateInput"),
@@ -1125,10 +1126,12 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
     function recurrenceLabel(job) { return frequencyDetails[recurrenceForJob(job)].label; }
 
     function maintenanceWorkshop(machine) {
-      const text = [machine.name, machine.model, machine.type, machine.category].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+      const text = [machine.name, machine.model, machine.type, machine.category, machine.vendor].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ');
+      if (['cnc','welding','unassigned'].includes(machine.workshop)) return machine.workshop;
+      if (/king\s*pow(?:e|er)/.test(text)) return 'unassigned';
       if (/(single\s*wire\s*saw|wire\s*saw|tube\s*saw|\blap\b|lapping|neway|blanchard|blamchard|laser)/.test(text)) return 'cnc';
       if (/(oven\s*[12]|\brobot\b|may nen khi|air compressor|compressor)/.test(text)) return 'welding';
-      return 'other';
+      return 'unassigned';
     }
 
     function renderMaintenanceJobsTable() {
@@ -1180,8 +1183,8 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       };
       const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
       const groups = [
-        {id:'cnc', title:'XƯỞNG CNC', subtitle:'SINGLE WIRESAW · TUBE SAW · LAP · CNC NEWAY · BLANCHARD · LASER'},
-        {id:'welding', title:'XƯỞNG HÀN', subtitle:'OVEN 1 · OVEN 2 · ROBOT · MÁY NÉN KHÍ'}
+        {id:'cnc', title:'XƯỞNG CNC'},
+        {id:'welding', title:'XƯỞNG HÀN'}
       ];
       els.maintenanceScheduleBoard.innerHTML = groups.map(group => {
         const members = visibleMachines.filter(machine => maintenanceWorkshop(machine) === group.id).sort((a,b) => {
@@ -1190,8 +1193,8 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
           return rank(nameA)-rank(nameB)||nameA.localeCompare(nameB,'vi',{numeric:true});
         });
         if (!members.length && term) return '';
-        return `<section class="maintenance-workshop"><header class="maintenance-workshop-head"><div><h3>${group.title}</h3><p>${group.subtitle}</p></div><strong>${members.length} máy</strong></header><div class="maintenance-workshop-machines">${members.length?members.map(renderMachine).join(''):'<div class="maintenance-empty">Chưa có máy thuộc xưởng này trong danh sách.</div>'}</div></section>`;
-      }).join('') + (visibleMachines.some(machine => maintenanceWorkshop(machine) === 'other') ? `<section class="maintenance-workshop maintenance-workshop-unassigned"><header class="maintenance-workshop-head"><div><h3>Chưa phân xưởng</h3><p>Thiết bị chưa khớp với các tên máy trong hai xưởng.</p></div></header><div class="maintenance-workshop-machines">${visibleMachines.filter(machine => maintenanceWorkshop(machine) === 'other').map(renderMachine).join('')}</div></section>` : '');
+        return `<section class="maintenance-workshop"><header class="maintenance-workshop-head"><h3>${group.title}</h3><strong>${members.length} máy</strong></header><div class="maintenance-workshop-machines">${members.length?members.map(renderMachine).join(''):'<div class="maintenance-empty">Chưa có máy thuộc xưởng này trong danh sách.</div>'}</div></section>`;
+      }).join('') + (visibleMachines.some(machine => ['unassigned','other'].includes(maintenanceWorkshop(machine))) ? `<section class="maintenance-workshop maintenance-workshop-unassigned"><header class="maintenance-workshop-head"><h3>CHƯA PHÂN XƯỞNG</h3></header><div class="maintenance-workshop-machines">${visibleMachines.filter(machine => ['unassigned','other'].includes(maintenanceWorkshop(machine))).map(renderMachine).join('')}</div></section>` : '');
     }
 
     function toggleMaintenanceMachine(id) {
@@ -1449,6 +1452,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       els.machineTitle.textContent = m ? "Sửa thông tin máy móc" : "Thêm máy thiết bị mới";
       els.mId.value = m?.id || "";
       els.mName.value = m?.name || "";
+      els.mWorkshop.value = m?.workshop || (m ? maintenanceWorkshop(m) : "");
       els.mModel.value = m?.model || "";
       els.mSerial.value = m?.serial || "";
       els.mSetupDate.value = m?.setupDate || new Date().toISOString().slice(0,10);
@@ -1464,7 +1468,7 @@ import { cncDisplayState, cncIsFresh, cncMeasurement, cncMode, cncDuration, cncS
       if (!requireEditPermission()) return;
       const id = els.mId.value || crypto.randomUUID();
       const payload = {
-        id, name: els.mName.value.trim(), model: els.mModel.value.trim(), serial: els.mSerial.value.trim(), setupDate: els.mSetupDate.value,
+        id, name: els.mName.value.trim(), workshop: els.mWorkshop.value, model: els.mModel.value.trim(), serial: els.mSerial.value.trim(), setupDate: els.mSetupDate.value,
         warranty: els.mWarranty.value, vendor: els.mVendor.value.trim(), phone: els.mPhone.value.trim()
       };
       const idx = machines.findIndex(x => x.id === id);
